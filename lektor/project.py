@@ -21,7 +21,12 @@ class Project:
         self.project_file = project_file
         self.tree = os.path.normpath(tree)
         self.themes = themes or []
-        self.id = hashlib.md5(self.tree.encode("utf-8")).hexdigest()
+        project_key = self.tree
+        if project_file is not None:
+            project_key = "\0".join(
+                (os.path.abspath(self.tree), os.path.abspath(project_file))
+            )
+        self.id = hashlib.md5(project_key.encode("utf-8")).hexdigest()
 
     def open_config(self):
         if self.project_file is None:
