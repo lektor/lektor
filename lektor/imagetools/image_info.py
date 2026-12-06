@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import enum
+import math
 import re
 import warnings
 from collections.abc import Generator
@@ -10,6 +11,7 @@ from collections.abc import Mapping
 from contextlib import contextmanager
 from contextlib import ExitStack
 from contextlib import suppress
+from fractions import Fraction
 from pathlib import Path
 from typing import BinaryIO
 from typing import Final
@@ -120,12 +122,24 @@ def _parse_svg_units_px(length: str) -> float | None:
     return None
 
 
+def _parse_svg_viewbox_ratio(viewbox: str) -> Fraction | None:
+    """Return the width-to-height ratio of a valid SVG viewBox."""
+    number = r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
+    parts = re.split(r"\s*,\s*|\s+", viewbox.strip())
+    if len(parts) != 4 or any(re.fullmatch(number, part) is None for part in parts):
+        return None
+    x, y, width, height = map(float, parts)
+    if not all(map(math.isfinite, (x, y, width, height))) or width <= 0 or height <= 0:
+        return None
+    return Fraction(width) / Fraction(height)
+
+
 class BadSvgFile(Exception):
     """Exception raised when SVG file can not be parsed."""
 
 
 def _get_svg_info(
-    source: str | Path | SupportsRead[bytes],
+    source: str | Path | SupportsRead[bytes], *, svg_viewbox_fallback: bool
 ) -> SvgImageInfo | UnknownImageInfo:
     try:
         _, svg = next(etree.iterparse(source, events=["start"]))
@@ -135,6 +149,10 @@ def _get_svg_info(
         raise BadSvgFile("unknown tag in SVG file")
     width = _parse_svg_units_px(svg.attrib.get("width", ""))
     height = _parse_svg_units_px(svg.attrib.get("height", ""))
+    if svg_viewbox_fallback and (width is None or height is None):
+        ratio = _parse_svg_viewbox_ratio(svg.attrib.get("viewBox", ""))
+        if ratio is not None:
+            return SvgImageInfo("svg", ratio.numerator, ratio.denominator)
     return SvgImageInfo("svg", width, height)
 
 
@@ -176,8 +194,14 @@ def _save_position(fp: BinaryIO) -> Generator[BinaryIO]:
         fp.seek(position)
 
 
-def get_image_info(source: str | Path | BinaryIO) -> ImageInfo:
-    """Determine type and dimensions of an image file."""
+def get_image_info(
+    source: str | Path | BinaryIO, *, svg_viewbox_fallback: bool = False
+) -> ImageInfo:
+    """Determine type and dimensions of an image file.
+
+    Opt in to SVG viewBox proportions when only the aspect ratio is needed.
+    The returned width and height in that case are not pixel dimensions.
+    """
     with suppress(UnidentifiedImageError), ExitStack() as stack:
         if not isinstance(source, (str, Path)):
             warnings.warn(
@@ -194,6 +218,6 @@ def get_image_info(source: str | Path | BinaryIO) -> ImageInfo:
     with suppress(BadSvgFile), ExitStack() as stack:
         if not isinstance(source, (str, Path)):
             stack.enter_context(_save_position(source))
-        return _get_svg_info(source)
+        return _get_svg_info(source, svg_viewbox_fallback=svg_viewbox_fallback)
 
     return UnknownImageInfo()
