@@ -423,7 +423,9 @@ def make_image_thumbnail(
     """Helper method that can create thumbnails from within the build process
     of an artifact.
     """
-    image_info = get_image_info(source_image)
+    image_info = get_image_info(
+        source_image, svg_viewbox_fallback=mode == ThumbnailMode.FIT
+    )
     if isinstance(image_info, UnknownImageInfo):
         raise RuntimeError("Cannot process unknown images")
 

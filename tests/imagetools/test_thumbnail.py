@@ -380,8 +380,52 @@ def test_make_image_thumbnail_svg(ctx, dummy_svg_file):
     assert len(ctx.sub_artifacts) == 0
 
 
-def test_make_image_thumbnail_svg_fit_mode_fails_if_missing_dim(ctx, dummy_svg_file):
-    svg_file = dummy_svg_file(width="400px")  # missing height
+@pytest.mark.parametrize(
+    ("attrs", "size", "expected"),
+    [
+        ({"viewBox": "0 0 400 200"}, {"width": 80}, (80, 40)),
+        (
+            {"width": "100%", "height": "100%", "viewBox": "-2, 1, 4e2, 2e2"},
+            {"height": 30},
+            (60, 30),
+        ),
+        (
+            {"width": "400px", "viewBox": "0 0 400 200"},
+            {"width": 80, "height": 60},
+            (80, 40),
+        ),
+        (
+            {"width": "400px", "height": "300px", "viewBox": "0 0 400 200"},
+            {"width": 80, "height": 60},
+            (80, 60),
+        ),
+    ],
+)
+def test_make_image_thumbnail_svg_fit_with_viewbox(
+    ctx, dummy_svg_file, attrs, size, expected
+):
+    thumbnail = make_image_thumbnail(
+        ctx, dummy_svg_file(**attrs), "/urlpath/dummy.svg", **size
+    )
+    assert (thumbnail.width, thumbnail.height) == expected
+    assert thumbnail.url_path == "/urlpath/dummy.svg"
+    assert len(ctx.sub_artifacts) == 0
+
+
+@pytest.mark.parametrize(
+    "attrs",
+    [
+        {"width": "400px"},
+        {"viewBox": "0 0 400 0"},
+        {"viewBox": "0 0 -400 200"},
+        {"viewBox": "0, 0, 400"},
+        {"viewBox": "0 0 400 200px"},
+    ],
+)
+def test_make_image_thumbnail_svg_fit_mode_fails_without_ratio(
+    ctx, dummy_svg_file, attrs
+):
+    svg_file = dummy_svg_file(**attrs)
     with pytest.raises(ValueError, match="Cannot determine aspect ratio"):
         make_image_thumbnail(ctx, svg_file, "/urlpath/dummy.svg", width=80, height=60)
 
