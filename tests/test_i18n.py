@@ -4,6 +4,7 @@ import lektor.i18n
 
 
 EXPECTED_LANGS = {
+    "ar",
     "ca",
     "en",
     "fr",
