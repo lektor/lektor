@@ -1,3 +1,4 @@
+import ar from "../../lektor/translations/ar.json";
 import ca from "../../lektor/translations/ca.json";
 import de from "../../lektor/translations/de.json";
 import en from "../../lektor/translations/en.json";
@@ -17,6 +18,7 @@ type LektorTranslations = typeof en;
 export type TranslationEntry = keyof LektorTranslations;
 
 export const translations: Record<string, Partial<LektorTranslations>> = {
+  ar,
   ca,
   de,
   en,
