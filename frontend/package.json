@@ -38,7 +38,7 @@
     "sass": "^1.49.9",
     "tsx": "^4.22.4",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.15.0"
+    "typescript-eslint": "^8.75.0"
   },
   "scripts": {
     "test": "tsx --test \"js/**/*.test.ts\" \"js/**/*.test.tsx\"",
