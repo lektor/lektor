@@ -7,15 +7,15 @@
   .block-offcanvas {
     position: relative;
     transition: all 0.25s ease-out;
-    left: 0;
+    inset-inline-start: 0;
   }
   .sidebar {
     position: absolute;
     width: 40vw;
-    left: -40vw;
+    inset-inline-start: -40vw;
   }
   .block-offcanvas.active {
-    left: 40vw;
+    inset-inline-start: 40vw;
   }
 }
 
@@ -36,7 +36,8 @@ nav.sidebar {
 
   ul.nav {
     li {
-      margin: 2px 2px 0 20px;
+      margin-block: 2px 0;
+      margin-inline: 20px 2px;
       width: 100%;
       padding: 0;
 
@@ -80,11 +81,11 @@ nav.sidebar {
         font-weight: normal;
       }
       em {
-        color: $gray-700;
+        color: $pagination-disabled-color;
         background: transparent;
       }
       *:last-child {
-        float: right;
+        float: inline-end;
       }
     }
   }

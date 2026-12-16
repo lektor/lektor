@@ -4,6 +4,11 @@ These are all the changes in Lektor since the first public release.
 
 ## Unreleased
 
+### Frontend
+
+- The admin UI can now use a light, dark or system color mode,
+  selectable in the preferences dialog.
+
 ### Fixes
 
 - A latitude or longitude between 0 and -1 degrees kept the wrong hemisphere. ([#1293])

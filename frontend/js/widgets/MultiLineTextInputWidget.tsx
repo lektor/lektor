@@ -363,7 +363,7 @@ function ToggleButton({
   };
 
   const className =
-    "position-absolute top-0 start-100 translate-middle bg-light border rounded-circle";
+    "position-absolute top-0 start-100 translate-middle bg-body-tertiary border rounded-circle";
 
   return (
     <a href="#" title={trans(title)} onClick={onClick} className={className}>

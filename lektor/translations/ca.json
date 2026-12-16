@@ -122,5 +122,9 @@
   "OK": "OK",
   "FAILED_TO_OPEN_CONTENT_FILE": "Error al intentar obrir el fitxer de contingut",
   "OPEN_OTHER_PROJECT": "Obrir un altre Projecte",
-  "OPEN_OTHER_PROJECT_QUESTION": "Obrir aquest fitxer implica obrir un altre projecte (%s). El projecte actual serà tancat. Vol continuar?"
+  "OPEN_OTHER_PROJECT_QUESTION": "Obrir aquest fitxer implica obrir un altre projecte (%s). El projecte actual serà tancat. Vol continuar?",
+  "COLOR_MODE": "Mode de color",
+  "COLOR_MODE_LIGHT": "Clar",
+  "COLOR_MODE_DARK": "Fosc",
+  "COLOR_MODE_SYSTEM": "Sistema"
 }

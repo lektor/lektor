@@ -25,6 +25,7 @@ import {
   saveAppSettings,
   AppSettingsContext,
 } from "../context/appsettings-context";
+import { applyColorMode, onSystemColorSchemeChange } from "../color-mode";
 
 const mainComponentForPage = {
   edit: EditPage,
@@ -44,7 +45,21 @@ export default function App() {
 
   useEffect(() => {
     saveAppSettings(appSettings);
-    return installShortcutKeyListener(appSettings.shortcutKeyMap);
+    applyColorMode(appSettings.colorMode);
+    const stopListening =
+      appSettings.colorMode === "system"
+        ? onSystemColorSchemeChange(() => {
+            applyColorMode("system");
+          })
+        : undefined;
+
+    const removeShortcutKeyListener = installShortcutKeyListener(
+      appSettings.shortcutKeyMap,
+    );
+    return () => {
+      stopListening?.();
+      removeShortcutKeyListener();
+    };
   }, [appSettings]);
 
   useEffect(() => {

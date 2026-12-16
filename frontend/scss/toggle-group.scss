@@ -14,10 +14,10 @@ div.toggle-group {
     &::before {
       content: "▼";
       display: block;
-      float: left;
+      float: inline-start;
       width: 16px;
       font-size: 12px;
-      text-align: left;
+      text-align: start;
       text-decoration: none;
       color: $toggle-group-color;
     }

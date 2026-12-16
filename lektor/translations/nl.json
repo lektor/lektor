@@ -122,5 +122,9 @@
   "OK": "OK",
   "FAILED_TO_OPEN_CONTENT_FILE": "Kon het inhoudbestand niet openen",
   "OPEN_OTHER_PROJECT": "Open ander Project",
-  "OPEN_OTHER_PROJECT_QUESTION": "Om deze file te openen moet een ander project geopend worden (%s). Het huidige project zal gesloten worden. Wil je verdergaan?"
+  "OPEN_OTHER_PROJECT_QUESTION": "Om deze file te openen moet een ander project geopend worden (%s). Het huidige project zal gesloten worden. Wil je verdergaan?",
+  "COLOR_MODE": "Kleurmodus",
+  "COLOR_MODE_LIGHT": "Licht",
+  "COLOR_MODE_DARK": "Donker",
+  "COLOR_MODE_SYSTEM": "Systeem"
 }

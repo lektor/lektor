@@ -122,5 +122,9 @@
   "OK": "OK",
   "FAILED_TO_OPEN_CONTENT_FILE": "Nie udało się otworzyć zawartości pliku",
   "OPEN_OTHER_PROJECT": "Otwórz inny projekt",
-  "OPEN_OTHER_PROJECT_QUESTION": "Otwarcie tego pliku wymaga otwarcia kolejnego projektu (%s). Obecny projekt zostanie zamknięty. Czy chcesz kontynuować?"
+  "OPEN_OTHER_PROJECT_QUESTION": "Otwarcie tego pliku wymaga otwarcia kolejnego projektu (%s). Obecny projekt zostanie zamknięty. Czy chcesz kontynuować?",
+  "COLOR_MODE": "Tryb kolorów",
+  "COLOR_MODE_LIGHT": "Jasny",
+  "COLOR_MODE_DARK": "Ciemny",
+  "COLOR_MODE_SYSTEM": "Systemowy"
 }

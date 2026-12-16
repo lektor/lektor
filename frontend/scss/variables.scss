@@ -1,24 +1,66 @@
-$panel-border-color: #ddd;
-$toggle-group-color: $primary;
+$panel-border-color: var(--lektor-panel-border-color);
+$toggle-group-color: var(--lektor-toggle-group-color);
 
-$background-taint: #eee;
+$background-taint: var(--lektor-background-taint);
 $header-taint: #3d3639;
 $header-sep-color: lighten($header-taint, 40);
 $header-link-color: white;
 $header-link-hover-color: $header-sep-color;
 $block-header-background: $header-taint;
-$block-item-background: #eee;
-$block-item-color: $primary;
-$block-item-hover-background: #ccc;
-$block-item-hover-color: $primary;
-$block-item-missing-color: #aaa;
+$block-item-background: var(--lektor-block-item-background);
+$block-item-color: var(--lektor-block-item-color);
+$block-item-hover-background: var(--lektor-block-item-hover-background);
+$block-item-hover-color: var(--lektor-block-item-color);
+$block-item-missing-color: var(--lektor-block-item-missing-color);
 $block-item-active-background: #6c5f65;
 $block-item-active-color: white;
-$flow-panel-background: #f8f8f8;
-$flow-block-panel-background: #fafafa;
-$tab-header-background: #ccc;
-$tab-header-color: $header-taint;
+$flow-panel-background: var(--lektor-flow-panel-background);
+$flow-block-panel-background: var(--lektor-flow-block-panel-background);
+$tab-header-background: var(--lektor-tab-header-background);
+$tab-header-color: var(--lektor-tab-header-color);
 $protector-background: rgba(61, 54, 57, 50%);
+$search-result-active-background: var(--lektor-search-result-active-background);
+$pagination-disabled-color: var(--lektor-pagination-disabled-color);
 
 // Shadows
-$panel-shadow: 0 0 40px $header-taint;
+$panel-shadow: var(--lektor-panel-shadow);
+
+// Custom properties for the light color mode (the defaults)
+:root {
+  color-scheme: light;
+
+  --lektor-panel-border-color: #ddd;
+  --lektor-toggle-group-color: #{$primary};
+  --lektor-background-taint: #eee;
+  --lektor-block-item-background: #eee;
+  --lektor-block-item-color: #{$primary};
+  --lektor-block-item-hover-background: #ccc;
+  --lektor-block-item-missing-color: #aaa;
+  --lektor-flow-panel-background: #f8f8f8;
+  --lektor-flow-block-panel-background: #fafafa;
+  --lektor-tab-header-background: #ccc;
+  --lektor-tab-header-color: #{$header-taint};
+  --lektor-search-result-active-background: white;
+  --lektor-pagination-disabled-color: #{$gray-700};
+  --lektor-panel-shadow: 0 0 40px #{$header-taint};
+}
+
+// Custom properties for the dark color mode
+@include color-mode(dark) {
+  color-scheme: dark;
+
+  --lektor-panel-border-color: var(--bs-border-color);
+  --lektor-toggle-group-color: var(--bs-link-color);
+  --lektor-background-taint: var(--bs-tertiary-bg);
+  --lektor-block-item-background: var(--bs-tertiary-bg);
+  --lektor-block-item-color: var(--bs-link-color);
+  --lektor-block-item-hover-background: var(--bs-secondary-bg);
+  --lektor-block-item-missing-color: var(--bs-secondary-color);
+  --lektor-flow-panel-background: var(--bs-tertiary-bg);
+  --lektor-flow-block-panel-background: var(--bs-secondary-bg);
+  --lektor-tab-header-background: var(--bs-secondary-bg);
+  --lektor-tab-header-color: var(--bs-body-color);
+  --lektor-search-result-active-background: var(--bs-secondary-bg);
+  --lektor-pagination-disabled-color: var(--bs-secondary-color);
+  --lektor-panel-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+}

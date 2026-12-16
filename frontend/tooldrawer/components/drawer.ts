@@ -194,6 +194,20 @@ export class LektorDrawer extends WidgetMixin(LitElement) {
        * limits the drag range of the drawer. */
       margin: 5px 0px;
     }
+    :host(.dark) {
+      --lektor-drawer-color: hsl(336, 20%, 75%);
+      --lektor-drawer-bg: hsla(220, 9%, 20%, 0.87);
+      --lektor-drawer-border-color: hsl(220, 6%, 40%);
+      --lektor-drawer-hover-color: hsl(336, 40%, 85%);
+
+      --lektor-button-color: hsl(336, 30%, 80%);
+      --lektor-button-bg: hsl(220, 8%, 28%);
+      --lektor-button-border-color: hsl(220, 6%, 42%);
+      --lektor-button-hover-bg: hsl(220, 8%, 34%);
+      --lektor-button-border-hover-color: hsl(220, 6%, 55%);
+      --lektor-button-active-bg: hsl(220, 8%, 24%);
+    }
+
     #drawer {
       position: fixed;
       right: 0;
