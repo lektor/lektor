@@ -1,4 +1,5 @@
 import datetime
+import json
 import re
 import warnings
 from zoneinfo import ZoneInfo
@@ -9,6 +10,8 @@ from markupsafe import Markup
 
 from lektor.context import Context
 from lektor.datamodel import Field
+from lektor.environment import Environment
+from lektor.project import Project
 from lektor.types.base import BadValue
 from lektor.types.base import Undefined
 from lektor.types.formats import MarkdownDescriptor
@@ -321,3 +324,186 @@ def test_datetime_missing(env, pad):
         rv = field.deserialize_value(None, pad=pad)
     assert isinstance(rv, Undefined)
     assert "Missing value" in rv._undefined_hint
+
+
+def _make_flow_pad(tmp_path, page_ini, flowblocks):
+    """Build a minimal Lektor pad with custom page model and flowblocks."""
+    (tmp_path / "proj.lektorproject").write_text("[project]\nname = test\n")
+    (tmp_path / "models").mkdir()
+    (tmp_path / "flowblocks").mkdir()
+    (tmp_path / "content").mkdir()
+    (tmp_path / "content" / "contents.lr").write_text("_model: page\n")
+    (tmp_path / "models" / "page.ini").write_text(page_ini)
+    for name, body in flowblocks.items():
+        (tmp_path / "flowblocks" / f"{name}.ini").write_text(body)
+    proj = Project.from_path(str(tmp_path))
+    return Environment(proj, load_plugins=False).new_pad()
+
+
+def _get_field_json(model_json, name):
+    """Return the serialized field entry matching ``name``."""
+    return next(f for f in model_json["fields"] if f["name"] == name)
+
+
+@pytest.mark.parametrize(
+    "page_flow_blocks, recurse_flow_blocks, expected_top_blocks, expected_nested_order",
+    [
+        # Explicit outer flow_blocks with omitted nested flow_blocks (#1168 case 1)
+        (
+            "flow_blocks = recurse\n",
+            "",
+            {"recurse", "text", "unused"},
+            ["recurse", "text", "unused"],
+        ),
+        # Omitted outer and nested flow_blocks (issue #1168 case 2)
+        (
+            "",
+            "",
+            {"recurse", "text", "unused"},
+            ["recurse", "text", "unused"],
+        ),
+        # Explicit self-referential nested flow_blocks (issue #1168 case 3)
+        (
+            "flow_blocks = recurse\n",
+            "flow_blocks = text, recurse\n",
+            {"recurse", "text"},
+            ["text", "recurse"],
+        ),
+        # Non-cyclic nested flow_blocks still excludes unrelated blocks
+        (
+            "flow_blocks = recurse\n",
+            "flow_blocks = text\n",
+            {"recurse", "text"},
+            ["text"],
+        ),
+    ],
+)
+def test_nested_flow_to_json(
+    tmp_path,
+    page_flow_blocks,
+    recurse_flow_blocks,
+    expected_top_blocks,
+    expected_nested_order,
+):
+    pad = _make_flow_pad(
+        tmp_path,
+        f"[model]\nname = Page\n[fields.blocks]\ntype = flow\n{page_flow_blocks}",
+        {
+            "recurse": (
+                "[block]\nname = Recursive\norder = 1\n"
+                f"[fields.flow_test]\ntype = flow\n{recurse_flow_blocks}"
+            ),
+            "text": "[block]\nname = Text\norder = 2\n[fields.text]\ntype = markdown\n",
+            "unused": (
+                "[block]\nname = Unused\norder = 3\n[fields.title]\ntype = string\n"
+            ),
+        },
+    )
+
+    data = pad.db.datamodels["page"].to_json(pad)
+    # Must be finite and JSON-serializable (no circular references).
+    json.dumps(data)
+
+    blocks_type = _get_field_json(data, "blocks")["type"]
+    assert set(blocks_type["flowblocks"]) == expected_top_blocks
+
+    nested_type = _get_field_json(blocks_type["flowblocks"]["recurse"], "flow_test")[
+        "type"
+    ]
+    assert nested_type["flowblocks"] == {}
+    assert nested_type["flowblock_order"] == expected_nested_order
+
+
+def test_mutually_recursive_flow_to_json(tmp_path):
+    pad = _make_flow_pad(
+        tmp_path,
+        "[model]\nname = Page\n[fields.blocks]\ntype = flow\nflow_blocks = a\n",
+        {
+            "a": "[block]\nname = A\n[fields.sub]\ntype = flow\nflow_blocks = b\n",
+            "b": (
+                "[block]\nname = B\n[fields.sub]\ntype = flow\nflow_blocks = a, text\n"
+            ),
+            "text": "[block]\nname = Text\n[fields.text]\ntype = markdown\n",
+            "unused": "[block]\nname = Unused\n[fields.title]\ntype = string\n",
+        },
+    )
+
+    data = pad.db.datamodels["page"].to_json(pad)
+    json.dumps(data)
+
+    blocks_type = _get_field_json(data, "blocks")["type"]
+    assert set(blocks_type["flowblocks"]) == {"a", "b", "text"}
+    assert blocks_type["flowblock_order"] == ["a"]
+    assert _get_field_json(blocks_type["flowblocks"]["a"], "sub")["type"][
+        "flowblock_order"
+    ] == ["b"]
+    assert _get_field_json(blocks_type["flowblocks"]["b"], "sub")["type"][
+        "flowblock_order"
+    ] == ["a", "text"]
+
+
+def test_multiple_flow_fields_and_direct_flowblock_to_json(tmp_path):
+    pad = _make_flow_pad(
+        tmp_path,
+        (
+            "[model]\nname = Page\n"
+            "[fields.first]\ntype = flow\nflow_blocks = recurse\n"
+            "[fields.second]\ntype = flow\nflow_blocks = text\n"
+        ),
+        {
+            "recurse": (
+                "[block]\nname = Recursive\n"
+                "[fields.flow_test]\ntype = flow\nflow_blocks = recurse\n"
+            ),
+            "text": "[block]\nname = Text\n[fields.text]\ntype = markdown\n",
+        },
+    )
+
+    data = pad.db.datamodels["page"].to_json(pad)
+    json.dumps(data)
+
+    assert set(_get_field_json(data, "first")["type"]["flowblocks"]) == {"recurse"}
+    assert set(_get_field_json(data, "second")["type"]["flowblocks"]) == {"text"}
+
+    # Calling FlowBlockModel.to_json directly must also terminate cleanly.
+    direct = pad.db.flowblocks["recurse"].to_json(pad)
+    json.dumps(direct)
+    assert set(_get_field_json(direct, "flow_test")["type"]["flowblocks"]) == {
+        "recurse"
+    }
+
+
+def test_flow_to_json_resets_guard_on_error(tmp_path, monkeypatch):
+    pad = _make_flow_pad(
+        tmp_path,
+        "[model]\nname = Page\n[fields.blocks]\ntype = flow\nflow_blocks = text\n",
+        {"text": "[block]\nname = Text\n[fields.text]\ntype = markdown\n"},
+    )
+
+    def boom(*_args, **_kwargs):
+        raise ValueError("boom")
+
+    with monkeypatch.context() as mp:
+        mp.setattr(pad.db.flowblocks["text"], "to_json", boom)
+        with pytest.raises(ValueError, match="boom"):
+            pad.db.datamodels["page"].to_json(pad)
+
+    # Subsequent calls must still populate flowblocks normally.
+    data = pad.db.datamodels["page"].to_json(pad)
+    assert set(_get_field_json(data, "blocks")["type"]["flowblocks"]) == {"text"}
+
+
+def test_flow_to_json_filters_unknown_flow_blocks(tmp_path):
+    pad = _make_flow_pad(
+        tmp_path,
+        (
+            "[model]\nname = Page\n"
+            "[fields.blocks]\ntype = flow\nflow_blocks = text, missing\n"
+        ),
+        {"text": "[block]\nname = Text\n[fields.text]\ntype = markdown\n"},
+    )
+
+    data = pad.db.datamodels["page"].to_json(pad)
+    blocks_type = _get_field_json(data, "blocks")["type"]
+    assert blocks_type["flowblock_order"] == ["text"]
+    assert set(blocks_type["flowblocks"]) == {"text"}

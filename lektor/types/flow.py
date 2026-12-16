@@ -1,4 +1,5 @@
 import re
+from contextvars import ContextVar
 
 from jinja2 import is_undefined
 from jinja2 import TemplateNotFound
@@ -12,6 +13,9 @@ from lektor.types.base import Type
 
 _block_re = re.compile(r"^####\s*([^#]*?)\s*####\s*$")
 _line_unescape_re = re.compile(r"^#####(.*?)#####(\s*)$")
+_discovering_flowblocks: ContextVar[bool] = ContextVar(
+    "_discovering_flowblocks", default=False
+)
 
 
 def discover_relevant_flowblock_models(flow, pad, record, alt):
@@ -19,35 +23,47 @@ def discover_relevant_flowblock_models(flow, pad, record, alt):
     flow block names is provided all flow blocks are returned.  Otherwise
     only flow blocks that are in the list or are children of flowblocks
     in the list are returned.
+
+    Nested calls made while serializing discovered flow blocks return an
+    empty dictionary to prevent infinite recursion on cyclic or
+    unrestricted nested flow blocks.
     """
-    flow_blocks = flow.flow_blocks
+    if _discovering_flowblocks.get():
+        return {}
 
     all_blocks = pad.db.flowblocks
+    flow_blocks = flow.flow_blocks
+
     if flow_blocks is None:
-        return {k: v.to_json(pad, record, alt) for k, v in all_blocks.items()}
+        wanted_blocks = list(all_blocks)
+    else:
+        seen = set()
+        to_process = list(flow_blocks)
 
-    wanted_blocks = set()
-    to_process = flow_blocks[:]
+        while to_process:
+            block_name = to_process.pop()
+            flowblock = all_blocks.get(block_name)
+            if block_name in seen or flowblock is None:
+                continue
+            seen.add(block_name)
+            for field in flowblock.fields:
+                if isinstance(field.type, FlowType):
+                    if field.type.flow_blocks is None:
+                        seen = set(all_blocks)
+                        to_process.clear()
+                        break
+                    to_process.extend(field.type.flow_blocks)
 
-    while to_process:
-        block_name = to_process.pop()
-        flowblock = all_blocks.get(block_name)
-        if block_name in wanted_blocks or flowblock is None:
-            continue
-        wanted_blocks.add(block_name)
-        for field in flowblock.fields:
-            if isinstance(field.type, FlowType):
-                if field.type.flow_blocks is None:
-                    raise RuntimeError(
-                        "Nested flow-blocks require explicit list of involved blocks."
-                    )
-                to_process.extend(field.type.flow_blocks)
+        wanted_blocks = [name for name in all_blocks if name in seen]
 
-    rv = {}
-    for block_name in wanted_blocks:
-        rv[block_name] = all_blocks[block_name].to_json(pad, record, alt)
-
-    return rv
+    token = _discovering_flowblocks.set(True)
+    try:
+        return {
+            block_name: all_blocks[block_name].to_json(pad, record, alt)
+            for block_name in wanted_blocks
+        }
+    finally:
+        _discovering_flowblocks.reset(token)
 
 
 class BadFlowBlock(Exception):
@@ -226,6 +242,8 @@ class FlowType(Type):
                 k
                 for k, v in sorted(pad.db.flowblocks.items(), key=lambda x: x[1].order)
             ]
+        else:
+            block_order = [k for k in block_order if k in pad.db.flowblocks]
         rv["flowblock_order"] = block_order
 
         return rv
