@@ -1,7 +1,13 @@
-import React, { SetStateAction, useCallback } from "react";
+import React, {
+  SetStateAction,
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+} from "react";
 import { trans, Translatable } from "../../i18n";
 import { tokenize, serialize } from "./metaformat";
-import { Field, BaseWidgetType, WidgetProps } from "../types";
+import { Field, BaseWidgetType, WidgetProps, WidgetType } from "../types";
 import {
   getWidgetComponent,
   getWidgetComponentWithFallback,
@@ -97,10 +103,33 @@ export interface FlowBlockData {
   localId: number;
 }
 
+const FlowBlocksContext = createContext<Record<string, FlowBlockModel>>({});
+
+/** Narrow a widget type to FlowBlockWidgetType when its widget is "flow". */
+function isFlowWidgetType(type: WidgetType): type is FlowBlockWidgetType {
+  return type.widget === "flow";
+}
+
+/** Merge inherited parent flow block models into a nested flow widget type. */
+function withFlowBlocks(
+  type: WidgetType,
+  parentFlowBlocks: Record<string, FlowBlockModel>,
+): WidgetType {
+  if (!isFlowWidgetType(type)) {
+    return type;
+  }
+  const merged: FlowBlockWidgetType = {
+    ...type,
+    flowblocks: { ...parentFlowBlocks, ...type.flowblocks },
+  };
+  return merged;
+}
+
 function deserializeFlowBlock(
   model: FlowBlockModel,
   lines: string[],
   localId: number,
+  flowblocks: Record<string, FlowBlockModel>,
 ): FlowBlockData {
   const data: Record<string, string> = {};
   const rawData: Record<string, string> = {};
@@ -116,7 +145,10 @@ function deserializeFlowBlock(
       value = field.default;
     }
     if (Widget && Widget.deserializeValue) {
-      value = Widget.deserializeValue(value, field.type);
+      value = Widget.deserializeValue(
+        value,
+        withFlowBlocks(field.type, flowblocks),
+      );
     }
     data[field.name] = value;
   });
@@ -152,6 +184,11 @@ export function FlowWidget(
   props: WidgetProps<readonly FlowBlockData[], FlowBlockWidgetType>,
 ): React.JSX.Element {
   const { value, onChange } = props;
+  const parentFlowBlocks = useContext(FlowBlocksContext);
+  const flowblocks = useMemo(
+    () => ({ ...parentFlowBlocks, ...props.type.flowblocks }),
+    [parentFlowBlocks, props.type.flowblocks],
+  );
 
   const moveBlock = useCallback(
     (idx: number, offset: number) => {
@@ -187,11 +224,16 @@ export function FlowWidget(
         const newBlockId =
           Math.max(0, ...prevValue.map(({ localId }) => localId)) + 1;
         // this is a rather ugly way to do this, but hey, it works.
-        const newBlock = deserializeFlowBlock(flowBlockModel, [], newBlockId);
+        const newBlock = deserializeFlowBlock(
+          flowBlockModel,
+          [],
+          newBlockId,
+          flowblocks,
+        );
         return [...prevValue, newBlock];
       });
     },
-    [onChange],
+    [flowblocks, onChange],
   );
 
   const renderFormField = useCallback(
@@ -200,7 +242,10 @@ export function FlowWidget(
       let placeholder = field.default;
       const Widget = getWidgetComponentWithFallback(field.type);
       if (Widget.deserializeValue && placeholder != null) {
-        placeholder = Widget.deserializeValue(placeholder, field.type);
+        placeholder = Widget.deserializeValue(
+          placeholder,
+          withFlowBlocks(field.type, flowblocks),
+        );
       }
 
       const setFieldValue = (fieldName: string, v: SetStateAction<string>) => {
@@ -226,42 +271,49 @@ export function FlowWidget(
         />
       );
     },
-    [onChange],
+    [flowblocks, onChange],
   );
 
-  const { flowblock_order, flowblocks } = props.type;
+  const { flowblock_order } = props.type;
   return (
-    <div className="flow-widget">
-      {value.map((block, idx) => (
-        <FlowBlock
-          key={block.localId}
-          block={block}
-          moveBlock={moveBlock}
-          renderFormField={renderFormField}
-          removeBlock={removeBlock}
-          length={value.length}
-          idx={idx}
+    <FlowBlocksContext.Provider value={flowblocks}>
+      <div className="flow-widget">
+        {value.map((block, idx) => (
+          <FlowBlock
+            key={block.localId}
+            block={block}
+            moveBlock={moveBlock}
+            renderFormField={renderFormField}
+            removeBlock={removeBlock}
+            length={value.length}
+            idx={idx}
+          />
+        ))}
+        <AddFlowBlockButtons
+          flowblock_order={flowblock_order}
+          flowblocks={flowblocks}
+          addBlock={addNewBlock}
         />
-      ))}
-      <AddFlowBlockButtons
-        flowblock_order={flowblock_order}
-        flowblocks={flowblocks}
-        addBlock={addNewBlock}
-      />
-    </div>
+      </div>
+    </FlowBlocksContext.Provider>
   );
 }
 
 FlowWidget.deserializeValue = (
   value: string,
-  { flowblocks }: FlowBlockWidgetType,
+  { flowblocks, flowblock_order }: FlowBlockWidgetType,
 ): FlowBlockData[] => {
   let blockId = 0;
   const blocks: FlowBlockData[] = [];
   parseFlowFormat(value).forEach(([id, lines]) => {
+    if (flowblock_order && !flowblock_order.includes(id)) {
+      return;
+    }
     const flowBlock = flowblocks[id];
     if (flowBlock !== undefined) {
-      blocks.push(deserializeFlowBlock(flowBlock, lines, ++blockId));
+      blocks.push(
+        deserializeFlowBlock(flowBlock, lines, ++blockId, flowblocks),
+      );
     }
   });
   return blocks;

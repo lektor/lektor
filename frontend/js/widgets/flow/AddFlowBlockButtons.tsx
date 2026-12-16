@@ -12,7 +12,9 @@ export default function AddFlowBlockButtons({
   flowblock_order: string[];
   addBlock: (model: FlowBlockModel) => void;
 }): React.JSX.Element {
-  const models = flowblock_order.map((key) => flowblocks[key]);
+  const models = flowblock_order
+    .map((key) => flowblocks[key])
+    .filter((model): model is FlowBlockModel => model !== undefined);
   return (
     <div className="add-flow-block">
       <label>{`${trans("ADD_FLOWBLOCK")}: `}</label>
