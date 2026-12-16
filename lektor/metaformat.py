@@ -83,10 +83,11 @@ def serialize(iterable, encoding=None):
     This is primarily used by the editor to write back data to a source file.
     """
 
-    def _produce(item, escape=False):
-        if escape:
-            if _line_is_dashes(item):
-                item = "-" + item
+    def _escape_dashes(line):
+        """Escape dash-only lines before formatting the field."""
+        return "-" + line if _line_is_dashes(line) else line
+
+    def _produce(item):
         if encoding is not None:
             item = item.encode(encoding)
         return item
@@ -99,7 +100,7 @@ def serialize(iterable, encoding=None):
             yield _produce(key + ":\n")
             yield _produce("\n")
             for line in value.splitlines(True):
-                yield _produce(line, escape=True)
+                yield _produce(_escape_dashes(line))
             yield _produce("\n")
         else:
-            yield _produce(f"{key}: {value}\n")
+            yield _produce(f"{key}: {_escape_dashes(value)}\n")

@@ -71,6 +71,11 @@ export function tokenize(lines: string[]): [string, string[]][] {
   return rv;
 }
 
+/** Escape dash-only lines before formatting the field. */
+function escapeDashes(line: string): string {
+  return lineIsDashes(line) ? `-${line}` : line;
+}
+
 export function serialize(blocks: [string, string][]): string[] {
   const rv: string[] = [];
 
@@ -87,10 +92,10 @@ export function serialize(blocks: [string, string][]): string[] {
         lines.pop();
       }
       lines.forEach((line) => {
-        rv.push(lineIsDashes(line) ? `-${line}\n` : `${line}\n`);
+        rv.push(`${escapeDashes(line)}\n`);
       });
     } else {
-      rv.push(key + ": " + value + "\n");
+      rv.push(`${key}: ${escapeDashes(value)}\n`);
     }
   });
 
