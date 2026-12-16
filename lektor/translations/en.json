@@ -134,5 +134,9 @@
   "EDIT_SHORTCUT": "Edit",
   "SAVE_SHORTCUT": "Save",
   "PREVIEW_SHORTCUT": "(Save &) Preview",
-  "SEARCH_SHORTCUT": "Search"
+  "SEARCH_SHORTCUT": "Search",
+  "COLOR_MODE": "Color Mode",
+  "COLOR_MODE_LIGHT": "Light",
+  "COLOR_MODE_DARK": "Dark",
+  "COLOR_MODE_SYSTEM": "System"
 }

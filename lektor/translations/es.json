@@ -122,5 +122,9 @@
   "OK": "OK",
   "FAILED_TO_OPEN_CONTENT_FILE": "Falló al abrir el fichero de contenido",
   "OPEN_OTHER_PROJECT": "Abrir otro Proyecto",
-  "OPEN_OTHER_PROJECT_QUESTION": "Abrir este fichero requiere abrir otro proyecto (%s). El proyecto actual será cerrado. ¿Quiere continuar?"
+  "OPEN_OTHER_PROJECT_QUESTION": "Abrir este fichero requiere abrir otro proyecto (%s). El proyecto actual será cerrado. ¿Quiere continuar?",
+  "COLOR_MODE": "Modo de color",
+  "COLOR_MODE_LIGHT": "Claro",
+  "COLOR_MODE_DARK": "Oscuro",
+  "COLOR_MODE_SYSTEM": "Sistema"
 }

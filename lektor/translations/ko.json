@@ -122,5 +122,9 @@
   "OK": "OK",
   "FAILED_TO_OPEN_CONTENT_FILE": "현재 파일을 열지 못하였습니다.",
   "OPEN_OTHER_PROJECT": "다른 프로젝트 열기",
-  "OPEN_OTHER_PROJECT_QUESTION": "열려는 파일은 다른 프로젝트 (%s)를 열어야합니다. 현재 프로젝트는 종료됩니다. 계속 하시겠습니까?"
+  "OPEN_OTHER_PROJECT_QUESTION": "열려는 파일은 다른 프로젝트 (%s)를 열어야합니다. 현재 프로젝트는 종료됩니다. 계속 하시겠습니까?",
+  "COLOR_MODE": "색상 모드",
+  "COLOR_MODE_LIGHT": "라이트",
+  "COLOR_MODE_DARK": "다크",
+  "COLOR_MODE_SYSTEM": "시스템"
 }

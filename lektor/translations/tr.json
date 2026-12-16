@@ -134,5 +134,9 @@
   "EDIT_SHORTCUT": "Düzenle",
   "SAVE_SHORTCUT": "Kaydet",
   "PREVIEW_SHORTCUT": "(Kaydet ve) Görüntüle",
-  "SEARCH_SHORTCUT": "Ara"
+  "SEARCH_SHORTCUT": "Ara",
+  "COLOR_MODE": "Renk modu",
+  "COLOR_MODE_LIGHT": "Açık",
+  "COLOR_MODE_DARK": "Koyu",
+  "COLOR_MODE_SYSTEM": "Sistem"
 }

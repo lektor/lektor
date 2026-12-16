@@ -122,5 +122,9 @@
   "OK": "好",
   "FAILED_TO_OPEN_CONTENT_FILE": "開啟檔案失敗",
   "OPEN_OTHER_PROJECT": "開啟其它專案",
-  "OPEN_OTHER_PROJECT_QUESTION": "開啟這份檔案需要連同開啟另一個專案（%s），目前的專案將會被關閉，確定要繼續？"
+  "OPEN_OTHER_PROJECT_QUESTION": "開啟這份檔案需要連同開啟另一個專案（%s），目前的專案將會被關閉，確定要繼續？",
+  "COLOR_MODE": "颜色模式",
+  "COLOR_MODE_LIGHT": "浅色",
+  "COLOR_MODE_DARK": "深色",
+  "COLOR_MODE_SYSTEM": "跟随系统"
 }

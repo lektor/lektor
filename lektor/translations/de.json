@@ -122,5 +122,9 @@
   "OK": "OK",
   "FAILED_TO_OPEN_CONTENT_FILE": "Konnte Datei nicht öffnen",
   "OPEN_OTHER_PROJECT": "Anderes Projekt öffnen",
-  "OPEN_OTHER_PROJECT_QUESTION": "Um diese Datei zu öffnen, muss ein anderes Projekt (%s) geöffnet werden. Das aktuelle Projekt wird dadurch geschlossen. Fortfahren?"
+  "OPEN_OTHER_PROJECT_QUESTION": "Um diese Datei zu öffnen, muss ein anderes Projekt (%s) geöffnet werden. Das aktuelle Projekt wird dadurch geschlossen. Fortfahren?",
+  "COLOR_MODE": "Farbmodus",
+  "COLOR_MODE_LIGHT": "Hell",
+  "COLOR_MODE_DARK": "Dunkel",
+  "COLOR_MODE_SYSTEM": "System"
 }

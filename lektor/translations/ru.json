@@ -117,5 +117,9 @@
   "OPERATION_SUCCESS": "Операция завершена успешно",
   "YES": "Да",
   "NO": "Нет",
-  "OK": "ОК"
+  "OK": "ОК",
+  "COLOR_MODE": "Цветовой режим",
+  "COLOR_MODE_LIGHT": "Светлый",
+  "COLOR_MODE_DARK": "Тёмный",
+  "COLOR_MODE_SYSTEM": "Системный"
 }

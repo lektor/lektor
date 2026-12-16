@@ -122,5 +122,9 @@
   "OK": "了解",
   "FAILED_TO_OPEN_CONTENT_FILE": "コンテンツファイルを開くのに失敗しました",
   "OPEN_OTHER_PROJECT": "他のプロジェクトを開く",
-  "OPEN_OTHER_PROJECT_QUESTION": "このファイルを開くには、他のプロジェクト(%s)を開く必要があります。現在のプロジェクトは閉じられます、処理を継続しますか?"
+  "OPEN_OTHER_PROJECT_QUESTION": "このファイルを開くには、他のプロジェクト(%s)を開く必要があります。現在のプロジェクトは閉じられます、処理を継続しますか?",
+  "COLOR_MODE": "カラーモード",
+  "COLOR_MODE_LIGHT": "ライト",
+  "COLOR_MODE_DARK": "ダーク",
+  "COLOR_MODE_SYSTEM": "システム"
 }

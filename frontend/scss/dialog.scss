@@ -7,10 +7,7 @@
 
 .interface-protector {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   background: $protector-background;
   z-index: 1000;
 }
@@ -23,7 +20,7 @@
   box-shadow: $panel-shadow;
 
   a.close-btn {
-    float: right;
+    float: inline-end;
   }
 
   > :last-child {
@@ -52,7 +49,7 @@ ul.search-results {
 
   li.active,
   li:hover {
-    background: white;
+    background: $search-result-active-background;
   }
 }
 

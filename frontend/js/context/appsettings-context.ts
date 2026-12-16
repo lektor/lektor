@@ -5,13 +5,16 @@ import {
   deserializeShortcutKeyMap,
   ShortcutKeyMap,
 } from "../shortcut-keys";
+import { ColorMode, defaultColorMode, isColorMode } from "../color-mode";
 
 export interface AppSettings {
   shortcutKeyMap: ShortcutKeyMap;
+  colorMode: ColorMode;
 }
 
 export const defaultAppSettings: AppSettings = {
   shortcutKeyMap: defaultShortcutKeyMap,
+  colorMode: defaultColorMode,
 } as const;
 
 export const AppSettingsContext =
@@ -24,6 +27,7 @@ export function useAppSettings(): AppSettings {
 function serializeAppSettings(settings: AppSettings) {
   return {
     shortcutKeyMap: serializeShortcutKeyMap(settings.shortcutKeyMap),
+    colorMode: settings.colorMode,
   };
 }
 
@@ -40,6 +44,11 @@ function deserializeAppSettings(obj: unknown): AppSettings {
   }
   return {
     shortcutKeyMap: deserializeShortcutKeyMap(obj.shortcutKeyMap),
+    // Settings saved by older versions have no color mode.
+    colorMode:
+      hasAttribute(obj, "colorMode") && isColorMode(obj.colorMode)
+        ? obj.colorMode
+        : defaultColorMode,
   };
 }
 

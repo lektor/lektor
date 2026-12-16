@@ -3,6 +3,23 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+      // Apply the saved color mode before the page is painted, to avoid a
+      // flash of the wrong theme.  Keep in sync with frontend/js/color-mode.ts.
+      (function () {
+        var mode = "system";
+        try {
+          var saved = JSON.parse(localStorage.getItem("com.getlektor--appsettings"));
+          if (saved && ["light", "dark", "system"].indexOf(saved.colorMode) >= 0) {
+            mode = saved.colorMode;
+          }
+        } catch (e) {}
+        if (mode === "system") {
+          mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-bs-theme", mode);
+      })();
+    </script>
     <title>{% block title %}{% endblock %}</title>
     <link rel=stylesheet type=text/css href="{{ url_for('static', filename='app.css') }}">
   </head>

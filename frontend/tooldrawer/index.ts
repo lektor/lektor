@@ -2,6 +2,11 @@ import { html, render } from "lit";
 
 import { Livereloader, LivereloaderConfig } from "./lib/livereloader";
 import { Marshall, marshallTypes as types } from "./lib/marshall";
+import {
+  loadSavedColorMode,
+  onSystemColorSchemeChange,
+  resolveColorMode,
+} from "../js/color-mode";
 
 import "./components/drawer";
 import "./components/icon";
@@ -25,7 +30,9 @@ if (window === window.top && (editUrl || livereloadConfig)) {
     "DOMContentLoaded",
     () => {
       render(tooldrawer({ editUrl, livereloadConfig }), document.body);
-      persistDrawerState(document.getElementsByTagName("lektor-drawer")[0]);
+      const drawer = document.getElementsByTagName("lektor-drawer")[0];
+      persistDrawerState(drawer);
+      applyColorMode(drawer);
     },
     { once: true },
   );
@@ -83,4 +90,19 @@ function persistDrawerState(drawer: HTMLElementTagNameMap["lektor-drawer"]) {
   drawer.addEventListener("change", () => {
     storage.setItem(storageKey, marshall.serialize(drawer));
   });
+}
+
+// Follow the color mode chosen in the admin preferences.  The drawer's
+// styles pick up dark colors when the host element is marked dark.
+function applyColorMode(drawer: HTMLElement) {
+  const update = () => {
+    drawer.classList.toggle(
+      "dark",
+      resolveColorMode(loadSavedColorMode()) === "dark",
+    );
+  };
+  update();
+  onSystemColorSchemeChange(update);
+  // React to changes made in the admin (possibly in another tab).
+  window.addEventListener("storage", update);
 }
