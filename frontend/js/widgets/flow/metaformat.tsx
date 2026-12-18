@@ -71,7 +71,7 @@ export function tokenize(lines: string[]): [string, string[]][] {
   return rv;
 }
 
-/** Escape dash-only lines before formatting the field. */
+/** Escape a dash-only line or inline value so tokenize can restore it. */
 function escapeDashes(line: string): string {
   return lineIsDashes(line) ? `-${line}` : line;
 }

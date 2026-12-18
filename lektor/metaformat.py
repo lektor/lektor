@@ -84,7 +84,7 @@ def serialize(iterable, encoding=None):
     """
 
     def _escape_dashes(line):
-        """Escape dash-only lines before formatting the field."""
+        """Escape a dash-only line or inline value so tokenize can restore it."""
         return "-" + line if _line_is_dashes(line) else line
 
     def _produce(item):

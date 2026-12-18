@@ -13,3 +13,7 @@ def test_round_trip_dashes(value):
     data = "".join(serialize(fields))
     parsed = tokenize(data.splitlines(keepends=True))
     assert [(key, "".join(lines)) for key, lines in parsed] == fields
+
+
+def test_serialize_escapes_inline_dashes():
+    assert "".join(serialize([("body", "---")])) == "body: ----\n"

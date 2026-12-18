@@ -38,10 +38,20 @@ it("metaformat: serialize simple string values", () => {
 });
 
 it("metaformat: preserve inline dash-only values", () => {
+  deepStrictEqual(serialize([["test", "---"]]), ["test: ----\n"]);
   for (const value of ["--", "---", "----", "-------"]) {
-    deepStrictEqual(tokenize(serialize([["test", value]])), [
-      ["test", [value]],
-    ]);
+    deepStrictEqual(
+      tokenize(
+        serialize([
+          ["test", value],
+          ["next", "x"],
+        ]),
+      ),
+      [
+        ["test", [value]],
+        ["next", ["x"]],
+      ],
+    );
   }
 });
 
