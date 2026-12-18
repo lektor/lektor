@@ -11,9 +11,13 @@ These are all the changes in Lektor since the first public release.
   listed in the admin publish dialog, and `lektor deploy` refuses to deploy
   to them. `lektor deploy` reports that a disabled server is disabled.
   `ServerInfo.enabled` is deprecated, as it is now always true. ([#1234])
+- Saving a field whose single-line value is three or more dashes, such as
+  `---`, no longer drops one dash when the file is read back. Values that
+  are already stored are read as before. ([#1317])
 
 [#1234]: https://github.com/lektor/lektor/issues/1234
 [#1293]: https://github.com/lektor/lektor/issues/1293
+[#1317]: https://github.com/lektor/lektor/pull/1317
 
 ## 3.4.0b15 (2026-08-07)
 

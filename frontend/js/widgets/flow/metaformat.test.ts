@@ -37,6 +37,24 @@ it("metaformat: serialize simple string values", () => {
   );
 });
 
+it("metaformat: preserve inline dash-only values", () => {
+  deepStrictEqual(serialize([["test", "---"]]), ["test: ----\n"]);
+  for (const value of ["--", "---", "----", "-------"]) {
+    deepStrictEqual(
+      tokenize(
+        serialize([
+          ["test", value],
+          ["next", "x"],
+        ]),
+      ),
+      [
+        ["test", [value]],
+        ["next", ["x"]],
+      ],
+    );
+  }
+});
+
 it("metaformat: serialize string values containing newlines or dashes", () => {
   deepStrictEqual(serialize([["test", "tes\nt"]]), [
     "test:\n",
