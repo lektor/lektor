@@ -4,6 +4,7 @@ import pytest
 
 from lektor.builder import Builder
 from lektor.builder import FileInfo
+from lektor.db import Database
 from lektor.project import Project
 from lektor.reporter import NullReporter
 
@@ -472,3 +473,21 @@ def test_filenames_with_AT_do_not_get_built_twice(
 
     with AssertBuildsNothingReporter():
         scratch_builder.build_all()
+
+
+@pytest.mark.parametrize("title", ("../../escaped", "a/../../escaped"))
+def test_slug_format_cannot_write_outside_output_path(
+    tmp_path, scratch_project_data, scratch_env, title
+):
+    with (scratch_project_data / "models" / "page.ini").open("a") as f:
+        f.write("[children]\nslug_format = {{ this.title }}\n")
+    page = scratch_project_data / "content" / "child" / "contents.lr"
+    page.parent.mkdir()
+    page.write_text(f"_model: page\n---\ntitle: {title}\n", "utf-8")
+    pad = Database(scratch_env).new_pad()
+    builder = Builder(pad, str(tmp_path / "out" / "site"))
+
+    with pytest.raises(ValueError, match="outside the output path"):
+        builder.build(pad.get("/child"))
+
+    assert not list(tmp_path.glob("**/escaped/**"))

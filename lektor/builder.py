@@ -179,6 +179,12 @@ class BuildState:
     ):
         """Creates a new artifact and returns it."""
         dst_filename = self.get_destination_filename(artifact_name)
+        # The name comes from content (slugs), so ".." must not leave the output folder
+        output = os.path.abspath(self.builder.destination_path)
+        if not os.path.abspath(dst_filename).startswith(os.path.join(output, "")):
+            raise ValueError(
+                f"Artifact {artifact_name!r} would be written outside the output path"
+            )
         key = self.artifact_name_from_destination_filename(dst_filename)
         return Artifact(
             self,
