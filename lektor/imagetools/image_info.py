@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import enum
+import math
 import re
 import warnings
 from collections.abc import Generator
@@ -111,13 +112,29 @@ def get_image_orientation(image: PIL.Image.Image) -> TiffOrientation:
         return TiffOrientation.TOPLEFT
 
 
+# CSS absolute lengths, expressed in CSS pixels (one inch is 96px).
+_SVG_PX_PER_UNIT: Final[Mapping[str, float]] = {
+    "": 1,
+    "px": 1,
+    "in": 96,
+    "cm": 96 / 2.54,
+    "mm": 96 / 25.4,
+    "q": 96 / 101.6,
+    "pt": 96 / 72,
+    "pc": 16,
+}
+
+
 def _parse_svg_units_px(length: str) -> float | None:
-    match = re.match(
-        r"\d+(?: \.\d* )? (?= (?: \s*px )? \Z)", length.strip(), re.VERBOSE
+    """Convert an absolute SVG dimension to CSS pixels without layout context."""
+    match = re.fullmatch(
+        r"(\+?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[Ee][+-]?[0-9]+)?)\s*([a-zA-Z]*)",
+        length.strip(),
     )
-    if match:
-        return float(match.group())
-    return None
+    if match is None or (scale := _SVG_PX_PER_UNIT.get(match[2].lower())) is None:
+        return None
+    pixels = float(match[1]) * scale
+    return pixels if math.isfinite(pixels) else None
 
 
 class BadSvgFile(Exception):
