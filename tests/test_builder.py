@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import pytest
@@ -300,6 +301,29 @@ def test_slug_contains_slash(pad, builder):
     prog, _ = builder.build(record)
     (artifact,) = prog.artifacts
     assert artifact.artifact_name == "extra/long/path/index.html"
+
+
+def test_nested_macro_dependencies(scratch_project_data, scratch_pad, scratch_builder):
+    """Each page using a shared macro should pick up changes to its imports."""
+    templates = scratch_project_data / "templates"
+    (templates / "page.html").write_text(
+        '{% import "outer.html" as outer %}{{ outer.show() }}', "utf-8"
+    )
+    (templates / "outer.html").write_text(
+        '{% from "inner.html" import label %}'
+        "{% macro show() %}{{ label() }}{% endmacro %}",
+        "utf-8",
+    )
+    inner = templates / "inner.html"
+    pages = [scratch_pad.root, scratch_pad.get("/", alt="de")]
+
+    for mtime, value in enumerate(("old", "new"), start=1):
+        inner.write_text("{% macro label() %}" + value + "{% endmacro %}", "utf-8")
+        os.utime(inner, (mtime, mtime))  # Make the edit visible on coarse filesystems.
+        for page in pages:
+            prog, _ = scratch_builder.build(page)
+            output = Path(prog.artifacts[0].dst_filename)
+            assert output.read_text("utf-8").strip() == value
 
 
 def test_asseturl_dependency_tracking_integration(

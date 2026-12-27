@@ -65,6 +65,18 @@ def test_jinja2_feature_with(compile_template):
     assert tmpl.render() == "good"
 
 
+def test_jinja2_module_cache(compile_template, scratch_pad):
+    """Imports share a module within a build context, but not across pages."""
+    template = compile_template("{% set label = 'hello' %}")
+    standalone = template.module
+    with lektor.context.Context(pad=scratch_pad):
+        first = template.module
+        assert template.module is first
+    with lektor.context.Context(pad=scratch_pad):
+        assert template.module is not first
+    assert template.module is standalone
+
+
 def test_jinja2_feature_do(compile_template):
     tmpl = compile_template(
         "{% set x = ['a'] %}{% do x.append('b') %}{{ x|join('-') }}"

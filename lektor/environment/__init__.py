@@ -158,7 +158,37 @@ def any_fnmatch(filename, patterns):
     return False
 
 
+class CustomJinjaTemplate(jinja2.Template):
+    """Scope Jinja's imported modules to the current artifact.
+
+    A module can hold on to its own imports. Reusing it across artifacts
+    would skip both the freshness check and dependency tracking for those
+    templates. The compiled templates themselves can still be shared.
+    """
+
+    _standalone_module = None
+
+    @property
+    def _module(self):
+        """Look up the module in the active build context, if any."""
+        ctx = get_ctx()
+        if ctx is None:
+            return self._standalone_module
+        return ctx.cache.get(self)
+
+    @_module.setter
+    def _module(self, module):
+        """Preserve Jinja's normal module cache outside a build."""
+        ctx = get_ctx()
+        if ctx is None:
+            self._standalone_module = module
+        else:
+            ctx.cache[self] = module
+
+
 class CustomJinjaEnvironment(jinja2.Environment):
+    template_class = CustomJinjaTemplate
+
     def _load_template(self, name, globals):
         ctx = get_ctx()
 
