@@ -1,3 +1,4 @@
+import re
 import traceback
 
 from lektor.constants import PRIMARY_ALT
@@ -31,16 +32,16 @@ def _parse_choices(options):
     implied_labels = []
 
     for item in items:
-        if "=" in item:
-            choice, value = item.split("=", 1)
-            choice = choice.strip()
+        # Only the first unescaped '=' separates the key from its label.
+        parts = re.split(r"(?<!\\)=", item, maxsplit=1)
+        choice = parts[0].strip().replace(r"\=", "=")
+        if len(parts) == 2:
             if choice.isdigit():
                 choice = int(choice)
-            implied_labels.append(value.strip())
-            choices.append(choice)
+            implied_labels.append(parts[1].strip())
         else:
-            choices.append(item.strip())
-            implied_labels.append(item.strip())
+            implied_labels.append(choice)
+        choices.append(choice)
 
     if user_labels:
         rv = list(zip(choices, _reflow_and_split_labels(user_labels), strict=False))
