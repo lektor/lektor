@@ -321,3 +321,28 @@ def test_datetime_missing(env, pad):
         rv = field.deserialize_value(None, pad=pad)
     assert isinstance(rv, Undefined)
     assert "Missing value" in rv._undefined_hint
+
+
+def test_select_choices_with_literal_equals(env, pad):
+    """An escaped equals sign belongs to the value, not the label."""
+    field = make_field(
+        env,
+        "select",
+        choices=r"/search?q\=one&page\=2=Page=2, /search?q\=two, 3=Three",
+    )
+    assert field.type.get_labels(pad) == {
+        "/search?q=one&page=2": {"en": "Page=2"},
+        "/search?q=two": {"en": "/search?q=two"},
+        "3": {"en": "Three"},
+    }
+
+
+def test_select_literal_equals_with_choice_labels(env, pad):
+    """Explicit labels do not change how choice values are decoded."""
+    field = make_field(
+        env, "select", choices=r"/search?q\=one, /other", choice_labels="Search, Other"
+    )
+    assert field.type.get_labels(pad) == {
+        "/search?q=one": {"en": "Search"},
+        "/other": {"en": "Other"},
+    }
